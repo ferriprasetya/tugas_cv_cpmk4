@@ -63,16 +63,18 @@ python run_all.py
 ### Live Demo (*Unseen Input*)
 
 ```bash
-python demo_cli.py \
-  --fg path/to/foreground.jpg \
-  --bg path/to/background.jpg \
-  --trimap path/to/trimap.png \
-  --method poisson \
+.venv/bin/python demo_cli.py \
+  --fg data/raw/fg_01_botol_air.HEIC \
+  --bg data/raw/bg_01_meja_lab_indoor.HEIC \
+  --trimap data/trimaps/trimap_fg_01_botol_air.png \
+  --method both \
+  --feather-radius 5 \
   --harmonize \
-  --out outputs/demo_result.png
+  --harmonize-strength 1.0 \
+  --out outputs/figures/demo_result.png
 ```
 
-*(Argumen CLI akan disesuaikan kembali setelah implementasi modul `src/` selesai.)*
+Argumen penting yang bisa diubah langsung saat demo: `--method {alpha,poisson,both}`, `--feather-radius`, `--epsilon`, `--harmonize`, `--harmonize-strength`, `--scale`, `--cx`, `--cy`, serta dukungan `--mask` (otomatis dikonversi menjadi *trimap*).
 
 ---
 
