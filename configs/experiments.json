@@ -1,0 +1,60 @@
+{
+  "seed": 42,
+  "max_dim": 800,
+  "default_epsilon": 1e-7,
+  "default_feather_radius": 5,
+  "default_harmonize_strength": 1.0,
+  "pairs": [
+    {
+      "id": "pair_01_botol_meja",
+      "fg": "data/raw/fg_01_botol_air.HEIC",
+      "trimap": "data/trimaps/trimap_fg_01_botol_air.png",
+      "bg": "data/raw/bg_01_meja_lab_indoor.HEIC",
+      "cx_ratio": 0.52,
+      "cy_ratio": 0.72,
+      "scale": 0.36
+    },
+    {
+      "id": "pair_02_papan_meja",
+      "fg": "data/raw/fg_02_papan_winner.HEIC",
+      "trimap": "data/trimaps/trimap_fg_02_papan_winner.png",
+      "bg": "data/raw/bg_01_meja_lab_indoor.HEIC",
+      "cx_ratio": 0.50,
+      "cy_ratio": 0.75,
+      "scale": 0.22
+    },
+    {
+      "id": "pair_03_filamen_meja",
+      "fg": "data/raw/fg_04_filamen3d.HEIC",
+      "trimap": "data/trimaps/trimap_fg_04_filamen3d.png",
+      "bg": "data/raw/bg_01_meja_lab_indoor.HEIC",
+      "cx_ratio": 0.50,
+      "cy_ratio": 0.72,
+      "scale": 0.30
+    },
+    {
+      "id": "pair_04_printer_ruang",
+      "fg": "data/raw/fg_03_printer3d.HEIC",
+      "trimap": "data/trimaps/trimap_fg_03_printer3d.png",
+      "bg": "data/raw/bg_02_ruang_lab_indoor.HEIC",
+      "cx_ratio": 0.42,
+      "cy_ratio": 0.68,
+      "scale": 0.32
+    },
+    {
+      "id": "pair_05_botol_ruang",
+      "fg": "data/raw/fg_01_botol_air.HEIC",
+      "trimap": "data/trimaps/trimap_fg_01_botol_air.png",
+      "bg": "data/raw/bg_02_ruang_lab_indoor.HEIC",
+      "cx_ratio": 0.30,
+      "cy_ratio": 0.66,
+      "scale": 0.28
+    }
+  ],
+  "ablation": {
+    "target_pair_id": "pair_01_botol_meja",
+    "harmonize_strengths": [0.0, 0.25, 0.5, 0.75, 1.0],
+    "feather_radii": [0, 3, 7, 15, 25],
+    "matting_epsilons": [1e-9, 1e-7, 1e-5, 1e-3, 1e-1]
+  }
+}
