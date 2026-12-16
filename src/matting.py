@@ -19,10 +19,11 @@ def estimate_closed_form_alpha(
     img_rgb = cv2.cvtColor(img_bgr, cv2.COLOR_BGR2RGB).astype(np.float64) / 255.0
     trimap_f = trimap_u8.astype(np.float64) / 255.0
 
+    safe_eps = max(float(epsilon), 1e-7)
     alpha = estimate_alpha_cf(
         img_rgb,
         trimap_f,
-        laplacian_kwargs={"epsilon": float(epsilon)},
+        laplacian_kwargs={"epsilon": safe_eps},
     )
     return np.clip(alpha, 0.0, 1.0).astype(np.float32)
 
