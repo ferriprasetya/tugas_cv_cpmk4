@@ -19,9 +19,9 @@
       "fg": "data/raw/fg_02_papan_winner.HEIC",
       "trimap": "data/trimaps/trimap_fg_02_papan_winner.png",
       "bg": "data/raw/bg_01_meja_lab_indoor.HEIC",
-      "cx_ratio": 0.48,
-      "cy_ratio": 0.70,
-      "scale": 0.11
+      "cx_ratio": 0.34,
+      "cy_ratio": 0.16,
+      "scale": 0.12
     },
     {
       "id": "pair_03_filamen_meja",
