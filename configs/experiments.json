@@ -21,7 +21,14 @@
       "bg": "data/raw/bg_01_meja_lab_indoor.HEIC",
       "cx_ratio": 0.34,
       "cy_ratio": 0.16,
-      "scale": 0.12
+      "scale": 0.11,
+      "perspective_quad": [
+        [0.212, 0.525],
+        [0.650, 0.517],
+        [0.712, 0.708],
+        [0.145, 0.728]
+      ],
+      "perspective_aspect": 1.45
     },
     {
       "id": "pair_03_filamen_meja",

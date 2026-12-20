@@ -17,6 +17,7 @@ from src.check_exif import check_exif_dir
 from src.io_utils import load_image_bgr, load_trimap, save_image_bgr
 from src.matting import run_matting
 from src.blending import (
+    rectify_perspective,
     place_foreground_on_bg,
     alpha_blend_feather,
     poisson_blend_normal,
@@ -79,9 +80,18 @@ def run_experiments(config_path: str = "configs/experiments.json") -> None:
             am = compute_alpha_metrics(alpha, gt_a, trimap)
             gt_alpha_rows.append({"pair_id": pid, **am})
 
+        fg_for_place, alpha_for_place = fg_clean, alpha
+        if pair.get("perspective_quad"):
+            fg_for_place, alpha_for_place = rectify_perspective(
+                fg_clean,
+                alpha,
+                pair["perspective_quad"],
+                aspect_ratio=pair.get("perspective_aspect"),
+            )
+
         placed = place_foreground_on_bg(
-            fg_clean,
-            alpha,
+            fg_for_place,
+            alpha_for_place,
             bg_bgr,
             cx_ratio=pair["cx_ratio"],
             cy_ratio=pair["cy_ratio"],

@@ -1,8 +1,51 @@
 """Modul Blending (Track M, D2 = 1): Alpha Blending (Feathering) & Poisson NORMAL_CLONE."""
 
-from typing import Dict, Tuple
+from typing import Dict, List, Optional, Tuple
 import cv2
 import numpy as np
+
+
+def rectify_perspective(
+    fg_bgr: np.ndarray,
+    alpha: np.ndarray,
+    src_quad_norm: List[List[float]],
+    aspect_ratio: Optional[float] = None,
+    pad: int = 16,
+) -> Tuple[np.ndarray, np.ndarray]:
+    """Meluruskan perspektif objek planar (trapesium -> persegi panjang) via homography."""
+    h, w = fg_bgr.shape[:2]
+    src_pts = np.array([[x * w, y * h] for x, y in src_quad_norm], dtype=np.float32)
+
+    top_w = float(np.linalg.norm(src_pts[1] - src_pts[0]))
+    bot_w = float(np.linalg.norm(src_pts[2] - src_pts[3]))
+    left_h = float(np.linalg.norm(src_pts[3] - src_pts[0]))
+    right_h = float(np.linalg.norm(src_pts[2] - src_pts[1]))
+
+    dst_w = max(32, int(round(max(top_w, bot_w))))
+    if aspect_ratio is not None and aspect_ratio > 0:
+        dst_h = max(32, int(round(dst_w / float(aspect_ratio))))
+    else:
+        dst_h = max(32, int(round(max(left_h, right_h))))
+
+    dst_pts = np.array(
+        [
+            [pad, pad],
+            [pad + dst_w - 1, pad],
+            [pad + dst_w - 1, pad + dst_h - 1],
+            [pad, pad + dst_h - 1],
+        ],
+        dtype=np.float32,
+    )
+    H = cv2.getPerspectiveTransform(src_pts, dst_pts)
+    out_size = (dst_w + 2 * pad, dst_h + 2 * pad)
+
+    fg_warped = cv2.warpPerspective(
+        fg_bgr, H, out_size, flags=cv2.INTER_LANCZOS4, borderMode=cv2.BORDER_REPLICATE
+    )
+    alpha_warped = cv2.warpPerspective(
+        alpha.astype(np.float32), H, out_size, flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT, borderValue=0.0
+    )
+    return fg_warped, np.clip(alpha_warped, 0.0, 1.0).astype(np.float32)
 
 
 def crop_to_alpha_bbox(
