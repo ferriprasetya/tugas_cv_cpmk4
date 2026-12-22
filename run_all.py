@@ -72,13 +72,45 @@ def run_experiments(config_path: str = "configs/experiments.json") -> None:
             matting_cache[cache_key] = run_matting(fg_bgr, trimap, epsilon=eps, clean_fg=True)
         fg_clean, alpha = matting_cache[cache_key]
 
-        # Evaluasi GT alpha matte jika tersedia
+        # Evaluasi GT alpha matte (mendukung crop 200x200 maupun full-image)
         if pair.get("gt_alpha") and os.path.exists(pair["gt_alpha"]):
             gt_a = cv2.imread(pair["gt_alpha"], cv2.IMREAD_GRAYSCALE).astype(np.float32) / 255.0
-            if gt_a.shape != alpha.shape:
-                gt_a = cv2.resize(gt_a, (alpha.shape[1], alpha.shape[0]), interpolation=cv2.INTER_LINEAR)
-            am = compute_alpha_metrics(alpha, gt_a, trimap)
-            gt_alpha_rows.append({"pair_id": pid, **am})
+            if pair.get("gt_alpha_crop"):
+                cx_g, cy_g, cw_g, ch_g = [int(v) for v in pair["gt_alpha_crop"]]
+                alpha_eval = alpha[cy_g : cy_g + ch_g, cx_g : cx_g + cw_g]
+                trimap_eval = trimap[cy_g : cy_g + ch_g, cx_g : cx_g + cw_g]
+                fg_eval = fg_bgr[cy_g : cy_g + ch_g, cx_g : cx_g + cw_g]
+            else:
+                alpha_eval = alpha
+                trimap_eval = trimap
+                fg_eval = fg_bgr
+
+            if gt_a.shape != alpha_eval.shape:
+                gt_a = cv2.resize(gt_a, (alpha_eval.shape[1], alpha_eval.shape[0]), interpolation=cv2.INTER_LINEAR)
+
+            am = compute_alpha_metrics(alpha_eval, gt_a, trimap_eval)
+            gt_alpha_rows.append(
+                {
+                    "pair_id": pid,
+                    "crop_size": f"{alpha_eval.shape[1]}x{alpha_eval.shape[0]}",
+                    "sad": round(am["sad"], 3),
+                    "mse": round(am["mse"], 6),
+                    "unknown_pixels": am["unknown_pixels"],
+                }
+            )
+            err_vis = np.clip(np.round(np.abs(alpha_eval - gt_a) * 255.0), 0, 255).astype(np.uint8)
+            err_vis[trimap_eval != 128] = 0
+            save_comparison_grid(
+                f"outputs/figures/{pid}_alpha_gt_200x200.png",
+                [
+                    ("Crop 200x200", fg_eval),
+                    ("Trimap (Unknown=128)", trimap_eval),
+                    ("Closed-Form Alpha", np.clip(np.round(alpha_eval * 255.0), 0, 255).astype(np.uint8)),
+                    ("GT Alpha", np.clip(np.round(gt_a * 255.0), 0, 255).astype(np.uint8)),
+                    (f"|Error| Unknown (SAD={am['sad']:.1f})", err_vis),
+                ],
+                title=f"{pid} — Evaluasi Alpha Matte 200x200 (SAD={am['sad']:.2f}, MSE={am['mse']:.5f})",
+            )
 
         fg_for_place, alpha_for_place = fg_clean, alpha
         if pair.get("perspective_quad"):
@@ -274,6 +306,12 @@ def run_experiments(config_path: str = "configs/experiments.json") -> None:
     eps_rows = []
     eps_panels = []
     base_alpha = target["alpha"]
+    target_pair = target["pair"]
+    gt_a_ab = None
+    gt_crop_ab = target_pair.get("gt_alpha_crop")
+    if target_pair.get("gt_alpha") and os.path.exists(target_pair["gt_alpha"]):
+        gt_a_ab = cv2.imread(target_pair["gt_alpha"], cv2.IMREAD_GRAYSCALE).astype(np.float32) / 255.0
+
     for ep in ab_cfg["matting_epsilons"]:
         t_ep = time.perf_counter()
         _, a_ep = run_matting(target["fg_bgr"], target["trimap"], epsilon=ep, clean_fg=False)
@@ -281,23 +319,36 @@ def run_experiments(config_path: str = "configs/experiments.json") -> None:
         unk = target["trimap"] == 128
         mad_vs_base = float(np.abs(a_ep[unk] - base_alpha[unk]).mean())
         soft_ratio = float(((a_ep[unk] > 0.05) & (a_ep[unk] < 0.95)).mean())
-        eps_rows.append(
-            {
-                "epsilon": ep,
-                "mad_vs_1e-7": round(mad_vs_base, 5),
-                "soft_alpha_ratio": round(soft_ratio, 4),
-                "time_sec": round(dt_ep, 2),
-            }
-        )
+        row = {
+            "epsilon": ep,
+            "mad_vs_1e-7": round(mad_vs_base, 5),
+            "soft_alpha_ratio": round(soft_ratio, 4),
+            "time_sec": round(dt_ep, 2),
+        }
+        if gt_a_ab is not None and gt_crop_ab is not None:
+            cx_g, cy_g, cw_g, ch_g = [int(v) for v in gt_crop_ab]
+            am_ep = compute_alpha_metrics(
+                a_ep[cy_g : cy_g + ch_g, cx_g : cx_g + cw_g],
+                gt_a_ab,
+                target["trimap"][cy_g : cy_g + ch_g, cx_g : cx_g + cw_g],
+            )
+            row["sad_gt_200x200"] = round(am_ep["sad"], 3)
+            row["mse_gt_200x200"] = round(am_ep["mse"], 6)
+        eps_rows.append(row)
         eps_panels.append((f"eps={ep:.0e}", np.clip(np.round(a_ep * 255), 0, 255).astype(np.uint8)))
     df_eps = pd.DataFrame(eps_rows)
     df_eps.to_csv("outputs/tables/ablation_epsilon.csv", index=False)
+    plot_series = {"Proporsi Piksel Semi-Transparan (Unknown)": df_eps["soft_alpha_ratio"].tolist()}
+    ylabel_eps = "Proporsi Piksel Alpha (0.05 < alpha < 0.95)"
+    if "mse_gt_200x200" in df_eps.columns:
+        plot_series = {"MSE Alpha Matte (Unknown 200x200)": df_eps["mse_gt_200x200"].tolist()}
+        ylabel_eps = "MSE Alpha Matte pada Wilayah Unknown (200x200)"
     save_ablation_plot(
         "outputs/figures/ablation_epsilon_plot.png",
         df_eps["epsilon"].tolist(),
-        {"Proporsi Piksel Semi-Transparan (Unknown)": df_eps["soft_alpha_ratio"].tolist()},
+        plot_series,
         xlabel="Regularisasi Closed-Form Matting (epsilon, skala log)",
-        ylabel="Proporsi Piksel Alpha (0.05 < alpha < 0.95)",
+        ylabel=ylabel_eps,
         title=f"Ablation Closed-Form Matting Epsilon ({ab_cfg['target_pair_id']})",
         x_log=True,
     )

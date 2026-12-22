@@ -1,0 +1,4 @@
+pair_id,crop_size,sad,mse,unknown_pixels
+pair_01_botol_meja,200x200,367.225,0.090236,1837
+pair_03_boneka_kursi,200x200,194.941,0.014962,2902
+pair_04_pouch_lantai_gelap,200x200,456.004,0.052925,4273
