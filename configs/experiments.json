@@ -9,10 +9,10 @@
       "id": "pair_01_botol_meja",
       "fg": "data/raw/fg_01_botol_air.HEIC",
       "trimap": "data/trimaps/trimap_fg_01_botol_air.png",
-      "bg": "data/raw/bg_01_meja_lab_indoor.HEIC",
-      "cx_ratio": 0.22,
-      "cy_ratio": 0.66,
-      "scale": 0.16
+      "bg": "data/raw/gt_comp_01_kahf.HEIC",
+      "cx_ratio": 0.77,
+      "cy_ratio": 0.665,
+      "scale": 0.27
     },
     {
       "id": "pair_02_papan_dinding",
