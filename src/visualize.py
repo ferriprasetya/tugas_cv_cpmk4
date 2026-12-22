@@ -43,21 +43,27 @@ def save_zoom_grid(
     panels: List[Tuple[str, np.ndarray]],
     bbox: Tuple[int, int, int, int],
     title: str,
-    pad: int = 16,
+    pad: int = 28,
 ) -> None:
-    """Menyimpan potongan zoom pada area tepi objek (bagian atas-kanan & tengah-tepi)."""
+    """Menyimpan potongan zoom utuh di sekitar objek (tanpa memotong bagian bawah objek)."""
     os.makedirs(os.path.dirname(out_path) or ".", exist_ok=True)
     x0, y0, w, h = bbox
     h_img, w_img = panels[0][1].shape[:2]
 
-    # Zoom pada 45% area atas objek agar detail tepi atas & samping terlihat jelas
-    zx1 = max(0, x0 - pad)
-    zy1 = max(0, y0 - pad)
-    zx2 = min(w_img, x0 + w + pad)
-    zy2 = min(h_img, y0 + max(int(h * 0.65), 80) + pad)
+    pad_px = max(pad, int(round(0.18 * max(w, h))))
+    zx1 = max(0, x0 - pad_px)
+    zy1 = max(0, y0 - pad_px)
+    zx2 = min(w_img, x0 + w + pad_px)
+    zy2 = min(h_img, y0 + h + pad_px)
+
+    crop_w = max(1, zx2 - zx1)
+    crop_h = max(1, zy2 - zy1)
+    aspect = crop_h / float(crop_w)
 
     n = len(panels)
-    fig, axes = plt.subplots(1, n, figsize=(3.2 * n, 3.6), dpi=150)
+    panel_w = 3.4
+    panel_h = float(np.clip(panel_w * aspect + 0.8, 2.8, 5.8))
+    fig, axes = plt.subplots(1, n, figsize=(panel_w * n, panel_h), dpi=150)
     if n == 1:
         axes = [axes]
 

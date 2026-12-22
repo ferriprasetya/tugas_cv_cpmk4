@@ -98,12 +98,13 @@ def run_experiments(config_path: str = "configs/experiments.json") -> None:
             scale=pair["scale"],
         )
 
-        # Harmonisasi Lab pada FG yang sudah di-resize
+        # Harmonisasi Lab lokal (berdasarkan ROI BG di sekitar penempatan objek)
         fg_res = placed["fg_resized"]
         alpha_res = placed["alpha_resized"]
-        fg_harm_res = harmonize_lab(fg_res, alpha_res, bg_bgr, strength=harm_strength)
+        bbox = placed["bbox"]
+        fg_harm_res = harmonize_lab(fg_res, alpha_res, bg_bgr, strength=harm_strength, bg_bbox=bbox)
 
-        x0, y0, tw, th = placed["bbox"]
+        x0, y0, tw, th = bbox
         canvas_fg_harm = np.zeros_like(bg_bgr, dtype=np.uint8)
         canvas_fg_harm[y0 : y0 + th, x0 : x0 + tw] = fg_harm_res
 
@@ -113,9 +114,9 @@ def run_experiments(config_path: str = "configs/experiments.json") -> None:
         comp_poisson = poisson_blend_normal(fg_res, alpha_res, bg_bgr, placed["center"])
         comp_poisson_lab = poisson_blend_normal(fg_harm_res, alpha_res, bg_bgr, placed["center"])
 
-        # Statistik Lab FG vs BG sebelum & sesudah harmonization
-        diff_before = lab_stats_difference(fg_res, alpha_res, bg_bgr)
-        diff_after = lab_stats_difference(fg_harm_res, alpha_res, bg_bgr)
+        # Statistik Lab FG vs BG lokal sebelum & sesudah harmonization
+        diff_before = lab_stats_difference(fg_res, alpha_res, bg_bgr, bg_bbox=bbox)
+        diff_after = lab_stats_difference(fg_harm_res, alpha_res, bg_bgr, bg_bbox=bbox)
         elapsed = time.perf_counter() - t0
 
         lab_rows.append(
@@ -217,8 +218,8 @@ def run_experiments(config_path: str = "configs/experiments.json") -> None:
     harm_rows = []
     harm_panels = []
     for lam in ab_cfg["harmonize_strengths"]:
-        fg_h = harmonize_lab(placed["fg_resized"], placed["alpha_resized"], bg_bgr, strength=lam)
-        d = lab_stats_difference(fg_h, placed["alpha_resized"], bg_bgr)
+        fg_h = harmonize_lab(placed["fg_resized"], placed["alpha_resized"], bg_bgr, strength=lam, bg_bbox=placed["bbox"])
+        d = lab_stats_difference(fg_h, placed["alpha_resized"], bg_bgr, bg_bbox=placed["bbox"])
         x0, y0, tw, th = placed["bbox"]
         c_fg = np.zeros_like(bg_bgr, dtype=np.uint8)
         c_fg[y0 : y0 + th, x0 : x0 + tw] = fg_h

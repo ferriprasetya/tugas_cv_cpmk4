@@ -34,14 +34,14 @@ def parse_args() -> argparse.Namespace:
         default="both",
         help="Metode blending: alpha (feathering), poisson (NORMAL_CLONE), atau both",
     )
-    parser.add_argument("--feather-radius", type=int, default=5, help="Radius feathering Gaussian untuk alpha blending")
+    parser.add_argument("--feather-radius", type=int, default=1, help="Radius feathering Gaussian untuk alpha blending")
     parser.add_argument("--epsilon", type=float, default=1e-7, help="Parameter regularisasi closed-form matting")
     parser.add_argument("--harmonize", action="store_true", help="Aktifkan Lab color harmonization")
-    parser.add_argument("--harmonize-strength", type=float, default=1.0, help="Kekuatan Lab harmonization (0.0-1.0)")
+    parser.add_argument("--harmonize-strength", type=float, default=0.65, help="Kekuatan Lab harmonization (0.0-1.0)")
     parser.add_argument("--scale", type=float, default=0.38, help="Skala tinggi objek relatif terhadap tinggi BG")
     parser.add_argument("--cx", type=float, default=0.50, help="Posisi pusat X relatif (0.0-1.0)")
     parser.add_argument("--cy", type=float, default=0.70, help="Posisi pusat Y relatif (0.0-1.0)")
-    parser.add_argument("--max-dim", type=int, default=800, help="Resolusi sisi maksimum saat pemrosesan")
+    parser.add_argument("--max-dim", type=int, default=1200, help="Resolusi sisi maksimum saat pemrosesan")
     parser.add_argument("--out", type=str, default="outputs/demo_result.png", help="Path file output")
     return parser.parse_args()
 
@@ -75,12 +75,13 @@ def main() -> None:
 
     fg_res = placed["fg_resized"]
     alpha_res = placed["alpha_resized"]
-    before = lab_stats_difference(fg_res, alpha_res, bg_bgr)
+    bbox = placed["bbox"]
+    before = lab_stats_difference(fg_res, alpha_res, bg_bgr, bg_bbox=bbox)
 
     if args.harmonize:
-        fg_used = harmonize_lab(fg_res, alpha_res, bg_bgr, strength=args.harmonize_strength)
-        after = lab_stats_difference(fg_used, alpha_res, bg_bgr)
-        x0, y0, tw, th = placed["bbox"]
+        fg_used = harmonize_lab(fg_res, alpha_res, bg_bgr, strength=args.harmonize_strength, bg_bbox=bbox)
+        after = lab_stats_difference(fg_used, alpha_res, bg_bgr, bg_bbox=bbox)
+        x0, y0, tw, th = bbox
         canvas_fg = np.zeros_like(bg_bgr, dtype=np.uint8)
         canvas_fg[y0 : y0 + th, x0 : x0 + tw] = fg_used
     else:

@@ -52,9 +52,9 @@ def crop_to_alpha_bbox(
     fg_bgr: np.ndarray,
     alpha: np.ndarray,
     threshold: float = 0.02,
-    pad: int = 4,
+    pad: int = 16,
 ) -> Tuple[np.ndarray, np.ndarray]:
-    """Memotong citra foreground dan alpha matte ketat di sekitar objek."""
+    """Memotong citra foreground dan alpha matte di sekitar objek dengan margin aman."""
     ys, xs = np.where(alpha > threshold)
     if len(xs) == 0 or len(ys) == 0:
         return fg_bgr.copy(), alpha.copy()
@@ -121,20 +121,34 @@ def alpha_blend_feather(
     canvas_fg: np.ndarray,
     canvas_alpha: np.ndarray,
     bg_bgr: np.ndarray,
-    feather_radius: int = 5,
+    feather_radius: int = 1,
 ) -> np.ndarray:
-    """Baseline Alpha Blending dengan feathering Gaussian: I = alpha * F + (1 - alpha) * B."""
-    alpha = np.clip(canvas_alpha.astype(np.float32), 0.0, 1.0)
+    """Baseline Alpha Blending dengan feathering Gaussian bebas black-halo: I = alpha * F + (1 - alpha) * B."""
+    alpha_raw = np.clip(canvas_alpha.astype(np.float32), 0.0, 1.0)
+    fg_f = canvas_fg.astype(np.float32)
+    bg_f = bg_bgr.astype(np.float32)
+
     radius = max(0, int(feather_radius))
     if radius > 0:
         ksize = 2 * radius + 1
-        alpha = cv2.GaussianBlur(alpha, (ksize, ksize), sigmaX=0)
+        alpha = cv2.GaussianBlur(alpha_raw, (ksize, ksize), sigmaX=0)
         alpha = np.clip(alpha, 0.0, 1.0)
 
+        # Ekstrapolasi warna FG keluar batas mask agar feathering tidak mencampur piksel hitam (0,0,0)
+        valid = (alpha_raw > 0.05).astype(np.float32)
+        ek = max(ksize, 5)
+        w_blur = cv2.GaussianBlur(valid, (ek, ek), sigmaX=0)
+        fg_extrap = np.empty_like(fg_f)
+        for ch in range(3):
+            num = cv2.GaussianBlur(fg_f[:, :, ch] * valid, (ek, ek), sigmaX=0)
+            fg_extrap[:, :, ch] = np.where(w_blur > 1e-4, num / np.maximum(w_blur, 1e-4), bg_f[:, :, ch])
+        fg_safe = np.where(valid[:, :, None] > 0.5, fg_f, fg_extrap)
+    else:
+        alpha = alpha_raw
+        fg_safe = fg_f
+
     alpha_3c = alpha[:, :, None]
-    fg_f = canvas_fg.astype(np.float32)
-    bg_f = bg_bgr.astype(np.float32)
-    comp = alpha_3c * fg_f + (1.0 - alpha_3c) * bg_f
+    comp = alpha_3c * fg_safe + (1.0 - alpha_3c) * bg_f
     return np.clip(np.round(comp), 0, 255).astype(np.uint8)
 
 
@@ -143,10 +157,15 @@ def poisson_blend_normal(
     alpha_resized: np.ndarray,
     bg_bgr: np.ndarray,
     center: Tuple[int, int],
-    mask_threshold: float = 0.5,
+    mask_threshold: float = 0.45,
 ) -> np.ndarray:
     """Metode pembanding wajib (D2 = 1): Poisson Blending menggunakan cv2.NORMAL_CLONE."""
-    mask = (alpha_resized >= float(mask_threshold)).astype(np.uint8) * 255
+    pad = 12
+    fg_pad = cv2.copyMakeBorder(fg_resized, pad, pad, pad, pad, cv2.BORDER_REPLICATE)
+    alpha_pad = cv2.copyMakeBorder(alpha_resized, pad, pad, pad, pad, cv2.BORDER_CONSTANT, value=0.0)
+
+    mask = (alpha_pad >= float(mask_threshold)).astype(np.uint8) * 255
+    mask = cv2.morphologyEx(mask, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (3, 3)))
 
     # Pastikan batas tepi 1 piksel pada mask bernilai 0 agar seamlessClone stabil
     mask[0, :] = 0
@@ -165,5 +184,5 @@ def poisson_blend_normal(
     cx = int(np.clip(center[0], bw // 2 + 2, bg_w - bw // 2 - 2))
     cy = int(np.clip(center[1], bh // 2 + 2, bg_h - bh // 2 - 2))
 
-    return cv2.seamlessClone(fg_resized, bg_bgr, mask, (cx, cy), cv2.NORMAL_CLONE)
+    return cv2.seamlessClone(fg_pad, bg_bgr, mask, (cx, cy), cv2.NORMAL_CLONE)
 
