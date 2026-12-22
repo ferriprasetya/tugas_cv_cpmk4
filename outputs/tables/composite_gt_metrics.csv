@@ -1,0 +1,5 @@
+pair_id,method,psnr,ssim,lpips
+pair_06_kahf_gt,alpha_feather,23.1292,0.7709,0.2149
+pair_06_kahf_gt,alpha_feather_lab,22.4022,0.7678,0.2142
+pair_06_kahf_gt,poisson_normal,22.2683,0.7702,0.2271
+pair_06_kahf_gt,poisson_normal_lab,21.7349,0.7683,0.2224

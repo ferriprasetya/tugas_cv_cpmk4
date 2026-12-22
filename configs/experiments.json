@@ -15,7 +15,7 @@
       "scale": 0.16
     },
     {
-      "id": "pair_02_papan_meja",
+      "id": "pair_02_papan_dinding",
       "fg": "data/raw/fg_02_papan_winner.HEIC",
       "trimap": "data/trimaps/trimap_fg_02_papan_winner.png",
       "bg": "data/raw/bg_01_meja_lab_indoor.HEIC",
@@ -31,38 +31,54 @@
       "perspective_aspect": 1.45
     },
     {
-      "id": "pair_03_filamen_meja",
-      "fg": "data/raw/fg_04_filamen3d.HEIC",
-      "trimap": "data/trimaps/trimap_fg_04_filamen3d.png",
-      "bg": "data/raw/bg_01_meja_lab_indoor.HEIC",
-      "cx_ratio": 0.80,
-      "cy_ratio": 0.67,
-      "scale": 0.16
-    },
-    {
-      "id": "pair_04_printer_ruang",
-      "fg": "data/raw/fg_03_printer3d.HEIC",
-      "trimap": "data/trimaps/trimap_fg_03_printer3d.png",
-      "bg": "data/raw/bg_02_ruang_lab_indoor.HEIC",
-      "cx_ratio": 0.16,
-      "cy_ratio": 0.81,
+      "id": "pair_03_boneka_kursi",
+      "fg": "data/raw/fg_03_boneka_bulu.HEIC",
+      "trimap": "data/trimaps/trimap_fg_03_boneka_bulu.png",
+      "bg": "data/raw/bg_03_kursi_kayu_hangat.HEIC",
+      "cx_ratio": 0.50,
+      "cy_ratio": 0.72,
       "scale": 0.14
     },
     {
-      "id": "pair_05_botol_ruang",
-      "fg": "data/raw/fg_01_botol_air.HEIC",
-      "trimap": "data/trimaps/trimap_fg_01_botol_air.png",
-      "bg": "data/raw/bg_02_ruang_lab_indoor.HEIC",
-      "cx_ratio": 0.14,
-      "cy_ratio": 0.83,
-      "scale": 0.10
+      "id": "pair_04_pouch_meja_lab",
+      "fg": "data/raw/fg_04_pouch_kain.HEIC",
+      "trimap": "data/trimaps/trimap_fg_04_pouch_kain.png",
+      "bg": "data/raw/bg_01_meja_lab_indoor.HEIC",
+      "cx_ratio": 0.45,
+      "cy_ratio": 0.70,
+      "scale": 0.11
+    },
+    {
+      "id": "pair_05_papan_dinding_gelap",
+      "fg": "data/raw/fg_02_papan_winner.HEIC",
+      "trimap": "data/trimaps/trimap_fg_02_papan_winner.png",
+      "bg": "data/raw/bg_02_dinding_gelap.HEIC",
+      "cx_ratio": 0.52,
+      "cy_ratio": 0.30,
+      "scale": 0.16,
+      "perspective_quad": [
+        [0.212, 0.525],
+        [0.650, 0.517],
+        [0.712, 0.708],
+        [0.145, 0.728]
+      ],
+      "perspective_aspect": 1.45
+    },
+    {
+      "id": "pair_06_kahf_gt",
+      "fg": "data/raw/fg_05_kahf.HEIC",
+      "trimap": "data/trimaps/trimap_fg_05_kahf.png",
+      "bg": "data/raw/bg_04_meja_target_gt.HEIC",
+      "gt_composite": "data/raw/gt_comp_01_kahf.HEIC",
+      "cx_ratio": 0.493,
+      "cy_ratio": 0.674,
+      "scale": 0.202
     }
   ],
   "ablation": {
-    "target_pair_id": "pair_01_botol_meja",
+    "target_pair_id": "pair_03_boneka_kursi",
     "harmonize_strengths": [0.0, 0.25, 0.5, 0.75, 1.0],
     "feather_radii": [0, 3, 7, 15, 25],
     "matting_epsilons": [1e-7, 1e-5, 1e-4, 1e-3, 1e-2, 1e-1]
   }
 }
-

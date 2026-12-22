@@ -34,6 +34,18 @@
   - Melengkapi sisa foto wajib: ≥ 2 foto FG tepi halus (daun/bulu/rambut), ≥ 2 BG beda pencahayaan (*outdoor* siang & malam), dan ≥ 1 set foto *ground truth* komposit (untuk PSNR, SSIM, LPIPS) + anotasi manual 2 crop `200×200` (untuk SAD & MSE).
   - Melengkapi `HIPOTESIS.md` secara mandiri sebelum eksperimen final, melakukan survei ≥ 5 responden, menulis analisis ≥ 3 kasus gagal secara mandiri, serta menyiapkan PPT 14 slide dan video demo.
 
+### 2026-12-22 (Dataset Final 10 Foto, Evaluasi GT Komposit PSNR/SSIM/LPIPS, & Eksperimen Lengkap)
+- **Yang dicoba / dikerjakan:**
+  - Mengganti 3 pasang foto lama yang kurang sesuai dengan 7 foto baru (`dataset-v2`) sehingga total dataset di `data/raw/` genap **10 foto asli + 9 frame NRP (19 file `.HEIC`, 100% EXIF utuh)**, memenuhi syarat tepi halus (`fg_03_boneka_bulu`, `fg_04_pouch_kain`), pencahayaan kontras (`bg_02_dinding_gelap`, `bg_03_kursi_kayu_hangat`), dan **Ground Truth komposit** (`fg_05_kahf` + `bg_04_meja_target_gt` → `gt_comp_01_kahf`).
+  - Membuat dan memverifikasi *trimap* untuk 3 *foreground* baru (`data/trimaps/`).
+  - Menjalankan `run_all.py` untuk seluruh 6 pasangan eksperimen + 3 *ablation study* (`pair_03_boneka_kursi`).
+- **Hasil singkat:**
+  - `composite_gt_metrics.csv` berhasil menghitung **PSNR, SSIM, dan LPIPS** pada `pair_06_kahf_gt`: *Alpha feathering* mencapai PSNR tertinggi (`23.13 dB`, SSIM `0.7709`), *Alpha + Lab* mencapai LPIPS terbaik (`0.2142`), sementara *Poisson `NORMAL_CLONE`* mengalami *color bleeding* dari dinding biru (`PSNR 22.27 dB`, `LPIPS 0.2271`).
+  - Pada pasangan pencahayaan kontras (`pair_03_boneka_kursi` dan `pair_05_papan_dinding_gelap`), *Lab Harmonization* menurunkan jarak *mean* Lab secara signifikan (`70.27 → 0.80` dan `121.20 → 1.05`).
+- **Keputusan berikutnya:**
+  - Melengkapi anotasi manual 2 crop `200×200` untuk metrik SAD/MSE *alpha matte* di `data/gt_alpha/`.
+  - Menjalankan survei ≥ 5 responden (menggunakan gambar individual di `outputs/figures/`), menulis perbandingan hipotesis vs. hasil di `HIPOTESIS.md` serta analisis ≥ 3 kasus gagal secara mandiri, lalu menyelesaikan PPT 14 slide dan video demo sebelum tenggat 23 Desember 2026.
+
 ---
 
 <!-- Template entri berikutnya:
