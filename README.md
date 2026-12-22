@@ -65,12 +65,12 @@ python run_all.py
 ```bash
 .venv/bin/python demo_cli.py \
   --fg data/raw/fg_01_botol_air.HEIC \
-  --bg data/raw/bg_01_meja_lab_indoor.HEIC \
+  --bg data/raw/bg_04_meja_target_gt.HEIC \
   --trimap data/trimaps/trimap_fg_01_botol_air.png \
   --method both \
-  --feather-radius 5 \
+  --feather-radius 1 \
   --harmonize \
-  --harmonize-strength 1.0 \
+  --harmonize-strength 0.65 \
   --out outputs/figures/demo_result.png
 ```
 
@@ -81,5 +81,5 @@ Argumen penting yang bisa diubah langsung saat demo: `--method {alpha,poisson,bo
 ## 4. Pernyataan Izin Foto & Etika Data
 
 - Seluruh foto utama di `data/raw/` dipotret langsung oleh **Ferri Adi Prasetya (5054241019)** tanpa manipulasi/generasi AI, dengan metadata EXIF asli dan *frame* pendamping NRP + tanggal.
-- **Izin Subjek:** *(Lengkapi setelah pengumpulan foto selesai — nyatakan apakah tidak ada orang lain dalam foto, atau tuliskan pernyataan izin dari individu yang tampil dalam foto.)*
+- **Izin Subjek:** Seluruh foto di `data/raw/` hanya memuat objek benda mati (botol air, papan pemenang, boneka bulu, pouch kain, tube perawatan wajah, meja, kursi, dan dinding) di lingkungan kampus ITS dan kamar kos tanpa menampilkan wajah atau individu lain, sehingga tidak terdapat pelanggaran privasi subjek manusia.
 

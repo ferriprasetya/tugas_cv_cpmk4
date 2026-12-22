@@ -46,6 +46,22 @@
   - Melengkapi anotasi manual 2 crop `200×200` untuk metrik SAD/MSE *alpha matte* di `data/gt_alpha/`.
   - Menjalankan survei ≥ 5 responden (menggunakan gambar individual di `outputs/figures/`), menulis perbandingan hipotesis vs. hasil di `HIPOTESIS.md` serta analisis ≥ 3 kasus gagal secara mandiri, lalu menyelesaikan PPT 14 slide dan video demo sebelum tenggat 23 Desember 2026.
 
+### 2026-12-22 (Perbaikan Pipeline, ROI Matting 1200px, Local Lab, & Evaluasi GT Alpha 200×200)
+- **Yang dicoba / dikerjakan:**
+  - Menganalisis penyebab cacat visual pada eksperimen awal (tepi objek terkikis/*black halo*, potongan 35% bawah objek di `save_zoom_grid`, dan warna objek berubah drastis pada *global Lab* `strength=1.0`).
+  - Menaikkan resolusi kerja menjadi `max_dim=1200` dengan optimasi **ROI-accelerated matting** di `src/matting.py` (`pad=32`), serta memperbaiki seluruh 5 *trimap* (`src/make_trimaps.py`) menggunakan erosi/dilasi asimetris, GrabCut ketat pada `fg_05_kahf`, dan kontur 36 titik presisi pada `fg_01_botol_air`.
+  - Memperbaiki `src/blending.py`: menambahkan ekstrapolasi warna FG keluar batas mask pada `alpha_blend_feather` untuk menghilangkan *black halo*, menurunkan default `feather_radius` menjadi `1`, serta menambahkan padding aman (`pad=12`) pada `poisson_blend_normal`.
+  - Memperbaiki `src/harmonization.py` agar menerapkan *locality property* (statistik target diambil dari wilayah lokal BG di sekitar `bbox` penempatan objek), pembatasan rasio standar deviasi `[0.65, 1.45]`, dan bobot krominansi teredam (`chroma_weight=0.45`, default `strength=0.65`).
+  - Memperbaiki bug pemotongan 35% bawah objek di `src/visualize.py` (`save_zoom_grid`) dan menyesuaikan skala `pair_03_boneka_kursi` menjadi `0.155`.
+  - Membuat 3 crop `200×200` wilayah batas kritis beserta acuan GT alpha super-sampled dari resolusi penuh (`2268×4032`) di `data/gt_alpha/` (`src/make_gt_alpha_crops.py`) dan mengintegrasikan perhitungan **SAD & MSE** ke `run_all.py` serta *ablation* `epsilon`.
+- **Hasil singkat:**
+  - Tepi seluruh 5 objek menjadi tajam dan bebas *black halo*, zoom tampil utuh, dan warna asli objek (boneka biru, tutup botol putih) tetap terjaga pada `Alpha + Lab`.
+  - `alpha_gt_metrics.csv` tergenerasi pada 3 crop `200×200`: `pair_03_boneka_kursi` (`SAD=194.94`, `MSE=0.01496`), `pair_04_pouch_lantai_gelap` (`SAD=456.00`, `MSE=0.05293`), `pair_01_botol_meja` (`SAD=367.23`, `MSE=0.09024`).
+  - Pada `pair_05_kahf_gt` (`composite_gt_metrics.csv`), `alpha_feather_lab` meningkat PSNR-nya menjadi `22.97 dB` (setara `alpha_feather` `23.00 dB`), mengungguli `poisson_normal` (`22.21 dB`).
+  - *Ablation* `epsilon` menunjukkan tren monoton `SAD: 194.94 → 584.92` (`MSE: 0.01496 → 0.05038`) untuk `epsilon` `1e-7` hingga `1e-1`.
+- **Keputusan berikutnya:**
+  - Mengisi `HIPOTESIS.md` secara mandiri, menjalankan survei $\ge 5$ responden, menulis analisis $\ge 3$ kasus gagal secara mandiri, lalu menyusun PPT 14 slide (`.pptx` + `.pdf`) dan merekam video demo ($\le 8$ menit) sebelum tenggat 23 Desember 2026.
+
 ---
 
 <!-- Template entri berikutnya:
