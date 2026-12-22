@@ -40,32 +40,16 @@
       "scale": 0.14
     },
     {
-      "id": "pair_04_pouch_meja_lab",
+      "id": "pair_04_pouch_lantai_gelap",
       "fg": "data/raw/fg_04_pouch_kain.HEIC",
       "trimap": "data/trimaps/trimap_fg_04_pouch_kain.png",
-      "bg": "data/raw/bg_01_meja_lab_indoor.HEIC",
-      "cx_ratio": 0.45,
-      "cy_ratio": 0.70,
-      "scale": 0.11
-    },
-    {
-      "id": "pair_05_papan_dinding_gelap",
-      "fg": "data/raw/fg_02_papan_winner.HEIC",
-      "trimap": "data/trimaps/trimap_fg_02_papan_winner.png",
       "bg": "data/raw/bg_02_dinding_gelap.HEIC",
-      "cx_ratio": 0.52,
-      "cy_ratio": 0.30,
-      "scale": 0.16,
-      "perspective_quad": [
-        [0.212, 0.525],
-        [0.650, 0.517],
-        [0.712, 0.708],
-        [0.145, 0.728]
-      ],
-      "perspective_aspect": 1.45
+      "cx_ratio": 0.50,
+      "cy_ratio": 0.74,
+      "scale": 0.14
     },
     {
-      "id": "pair_06_kahf_gt",
+      "id": "pair_05_kahf_gt",
       "fg": "data/raw/fg_05_kahf.HEIC",
       "trimap": "data/trimaps/trimap_fg_05_kahf.png",
       "bg": "data/raw/bg_04_meja_target_gt.HEIC",
