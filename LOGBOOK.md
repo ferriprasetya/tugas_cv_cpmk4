@@ -62,6 +62,16 @@
 - **Keputusan berikutnya:**
   - Mengisi `HIPOTESIS.md` secara mandiri, menjalankan survei $\ge 5$ responden, menulis analisis $\ge 3$ kasus gagal secara mandiri, lalu menyusun PPT 14 slide (`.pptx` + `.pdf`) dan merekam video demo ($\le 8$ menit) sebelum tenggat 23 Desember 2026.
 
+### 2026-12-23 (Evaluasi Subyektif 11 Responden via Google Form)
+- **Yang dicoba / dikerjakan:**
+  - Menjalankan survei *blind-test* 5 kasus komposit (`pair_01`–`pair_05`) dengan 4 metode (`Alpha Blending`, `Alpha + Lab Harmonization`, `Poisson NORMAL_CLONE`, `Poisson + Lab Harmonization`) yang urutannya diacak (`seed=42`, label `Opsi A–D`) melalui Google Form.
+  - Mengumpulkan **11 responden unik** (melebihi syarat minimum $\ge 5$ responden, total **55 pilihan**), mengekspor respons Google Sheets ke CSV, lalu memetakan kembali ke metode asli dan merekap ke `outputs/tables/user_study.csv` serta grafik `outputs/figures/user_study_summary.png`.
+- **Hasil singkat:**
+  - Total suara keseluruhan (55 pilihan): **`Alpha + Lab Harmonization` 26 suara (47.3%)**, **`Alpha Blending` 16 suara (29.1%)**, **`Poisson + Lab Harmonization` 8 suara (14.5%)**, dan **`Poisson NORMAL_CLONE` 5 suara (9.1%)**.
+  - `Alpha + Lab Harmonization` mendominasi pada `pair_03_boneka_kursi` (8/11, 72.7%) dan `pair_05_kahf_gt` (8/11, 72.7%), `Alpha Blending` unggul pada `pair_04_pouch_lantai_gelap` (6/11, 54.5%), `Poisson + Lab Harmonization` unggul pada `pair_02_papan_dinding` (4/11, 36.4%), sedangkan `pair_01_botol_meja` berakhir seri tiga arah (`Alpha+Lab`, `Poisson`, `Poisson+Lab` masing-masing 3/11).
+- **Keputusan berikutnya:**
+  - Melengkapi Bagian 4 `HIPOTESIS.md` (perbandingan hipotesis vs. hasil) dan analisis $\ge 3$ kasus gagal secara mandiri, memfinalkan `AI_DECLARATION.md`, lalu menyusun PPT 14 slide (`.pptx` + `.pdf`) dan merekam video demo ($\le 8$ menit) sebelum tenggat 23 Desember 2026.
+
 ---
 
 <!-- Template entri berikutnya:

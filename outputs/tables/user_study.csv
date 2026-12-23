@@ -1,0 +1,7 @@
+scope,n_responses,alpha_votes,alpha_pct,alpha_lab_votes,alpha_lab_pct,poisson_votes,poisson_pct,poisson_lab_votes,poisson_lab_pct,top_method
+pair_01_botol_meja,11,2,18.2,3,27.3,3,27.3,3,27.3,Seri: Alpha + Lab Harmonization / Poisson Blending (NORMAL_CLONE) / Poisson + Lab Harmonization
+pair_02_papan_dinding,11,3,27.3,3,27.3,1,9.1,4,36.4,Poisson + Lab Harmonization
+pair_03_boneka_kursi,11,2,18.2,8,72.7,1,9.1,0,0.0,Alpha + Lab Harmonization
+pair_04_pouch_lantai_gelap,11,6,54.5,4,36.4,0,0.0,1,9.1,Alpha Blending
+pair_05_kahf_gt,11,3,27.3,8,72.7,0,0.0,0,0.0,Alpha + Lab Harmonization
+TOTAL,55,16,29.1,26,47.3,5,9.1,8,14.5,Alpha + Lab Harmonization
